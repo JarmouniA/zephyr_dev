@@ -29,6 +29,11 @@ $defs:
         items:
           type: string
           description: A hardware feature the shield supports (see dts/bindings/binding-types.txt)
+      supported_boards:
+        type: array
+        description: Fully qualified board targets the shield supports, used by Twister filtering
+        items:
+          type: string
     required:
       - name
       - full_name

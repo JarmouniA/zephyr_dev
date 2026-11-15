@@ -474,6 +474,13 @@ These files provides shield configuration as follows:
     the ``supported_features`` field can be used to list the types of features the shield supports.
     The values should be the same as the ones defined in the
     :zephyr_file:`dts/bindings/binding-types.txt` file.
+  * ``supported_boards``: List of fully-qualified board targets the shield is tested and
+    fully functional with (optional). A connector compatible with the shield is not enough
+    to list a board target, as clocks, interrupts and drivers also need to be configured
+    for the shield. When present, the list is considered complete: Twister filters out
+    test scenarios that build the shield for a board target not in the list. A board
+    target listed without revision applies to all revisions of the board. Omit the field
+    if no board target is known to work.
 
   Example:
 
@@ -485,6 +492,9 @@ These files provides shield configuration as follows:
      supported_features:
        - display
        - input
+     supported_boards:
+       - nrf52840dk/nrf52840
+       - frdm_k64f/mk64f12
 
 * **<shield>.overlay**: This file provides a shield description in devicetree
   format that is merged with the board's :ref:`devicetree <dt-guide>`
