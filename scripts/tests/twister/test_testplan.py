@@ -2340,3 +2340,36 @@ def test_testplan_required_shields_boards(required_shields, platform_name, expec
 
     testplan._validate_required_shields(instance)
     assert instance.add_filter.called == expected_filtered
+
+
+@pytest.mark.parametrize(
+    ('dut_shields', 'dut_platform', 'expected_warning'),
+    [
+        ([], 'board1@rev1/soc1', False),
+        (['unknown_shield'], 'board1@rev1/soc1', False),
+        (['shield1'], 'board1@rev1/soc1', False),
+        (['shield1'], 'board1@rev2/soc1', False),
+        (['shield2'], 'board1@rev1/soc1', True),
+        (['shield3'], 'board1@rev1/soc1', False),
+        (['shield1'], 'unknown_board', False),
+    ],
+    ids=['no shield', 'unknown shield', 'supported board', 'supported board revision',
+         'unsupported board', 'no supported_boards', 'unknown platform'],
+)
+def test_testplan_check_dut_shields(caplog, dut_shields, dut_platform, expected_warning):
+    testplan = TestPlan(env=mock_twister_env())
+    testplan.shields = {
+        'shield1': mock.Mock(supported_boards=['board1/soc1']),
+        'shield2': mock.Mock(supported_boards=['board2/soc2']),
+        'shield3': mock.Mock(supported_boards=None),
+    }
+    platform = mock.Mock(aliases=['board1@rev1/soc1', 'board1/soc1'])
+    platform.name = 'board1@rev1/soc1'
+    platform_rev2 = mock.Mock(aliases=['board1@rev2/soc1'])
+    platform_rev2.name = 'board1@rev2/soc1'
+    testplan.platforms = [platform, platform_rev2]
+    dut = mock.Mock(id='dut1', platform=dut_platform, shields=dut_shields)
+
+    testplan._check_dut_shields(dut)
+
+    assert ('does not support platform' in caplog.text) == expected_warning

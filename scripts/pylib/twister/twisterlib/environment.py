@@ -888,6 +888,13 @@ structure in the main Zephyr tree: boards/<vendor>/<board_name>/""")
         help="Specify a fixture that a board might support.")
 
     parser.add_argument(
+        "--mounted-shield", action="append", default=[],
+        help="""Specify a shield that is mounted on the boards used with
+        --device-testing, in addition to the ones listed in the hardware map.
+        May be called multiple times. This does not build tests with the shield,
+        use --extra-args=SHIELD=<shield> for that.""")
+
+    parser.add_argument(
         "-x", "--extra-args", action="append", default=[],
         help="""Extra CMake cache entries to define when building test cases.
         May be called multiple times. The key-value entries will be
@@ -1021,6 +1028,10 @@ def parse_arguments(
         logger.error("When --device-testing is used with --device-serial "
                      "or --device-serial-pty, exactly one platform must "
                      "be specified")
+        sys.exit(1)
+
+    if options.mounted_shield and not options.device_testing:
+        logger.error("--mounted-shield requires --device-testing")
         sys.exit(1)
 
     if options.device_flash_with_test and not options.device_testing:

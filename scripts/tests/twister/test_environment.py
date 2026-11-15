@@ -70,6 +70,13 @@ TESTDATA_1 = [
         ' or --device-serial-pty, exactly one platform must' \
         ' be specified'
     ),
+    (
+        None,
+        None,
+        None,
+        ['--mounted-shield', 'shield1'],
+        '--mounted-shield requires --device-testing'
+    ),
 # Note the underscore.
     (
         None,
@@ -116,6 +123,7 @@ TESTDATA_1 = [
         'valgrind without executable',
         'device serial without platform',
         'device serial with multiple platforms',
+        'mounted-shield without device testing',
         'device flash with test without device testing',
         'shuffle-tests-seed without shuffle-tests',
         'unrecognised argument',

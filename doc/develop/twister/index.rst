@@ -1736,6 +1736,57 @@ Some fixtures allow for configuration strings to be appended, separated from the
 fixture name by a ``:``. Only the fixture name is matched against the fixtures
 requested by test scenarios.
 
+.. _twister_shields:
+
+Shields
+-------
+
+A test scenario built with a :ref:`shield <shields>`, through a ``SHIELD=<name>``
+entry in its ``extra_args`` (for example ``platform:<board>:SHIELD=<name>``),
+can only run on a board that has this shield mounted. Several shields are given
+separated by ``;``. A ``SHIELD=`` passed with ``-x``/``--extra-args`` applies to
+the test scenarios that do not set one for the platform, as their ``extra_args``
+come last on the CMake command line. Twister does not know about a shield set in
+the application ``CMakeLists.txt`` or in the ``SHIELD`` environment variable.
+
+The shields mounted on a board are listed in the hardware map file:
+
+.. code-block:: yaml
+
+      - connected: true
+        shields:
+          - g1120b0mipi
+        id: "000725123456"
+        platform: mimxrt595_evk/mimxrt595s/cm33
+        product: J-Link
+        runner: jlink
+        serial: /dev/ttyACM0
+
+When running ``twister`` with ``--device-testing``, a test scenario that requires
+a shield is executed only on boards that list it in ``shields``; it is filtered
+out when no such board is available, like a test scenario that requires a
+fixture. A board with a mounted shield is still selected for test scenarios that
+do not require a shield.
+
+Mounted shields can also be provided via the twister command option ``--mounted-shield``,
+which can be used multiple times. The given shields are assigned to all boards, in
+addition to the ones listed in the hardware map. This is needed with
+``--device-serial`` and ``--device-serial-pty``, which do not use a hardware map.
+``--mounted-shield`` only tells which shields are mounted, it does not build test scenarios
+with them. For example, to run a sample built with a shield:
+
+.. code-block:: bash
+
+   west twister -p mimxrt595_evk/mimxrt595s/cm33 --device-testing --device-serial /dev/ttyACM0
+   -T samples/drivers/display -x SHIELD=g1120b0mipi --mounted-shield g1120b0mipi
+
+When the shield's ``shield.yml`` file lists ``supported_features``, they are added
+to the platform features when evaluating the ``depends_on`` of the test scenario.
+When it lists ``supported_boards``, the test scenario is filtered out on platforms
+that are not in that list. A board target listed without revision matches all
+revisions of the board. Twister warns about a mounted shield whose
+``supported_boards`` does not list the platform of its board.
+
 Notes
 -----
 

@@ -177,6 +177,7 @@ def test_hardwaremap_discover(
     mocked_hm.options.persistent_hardware_map = mock.Mock()
     mocked_hm.options.generate_hardware_map = generate_hardware_map
     mocked_hm.options.fixture = fixtures
+    mocked_hm.options.mounted_shield = []
 
     returncode = mocked_hm.discover()
 
@@ -209,6 +210,55 @@ def test_hardwaremap_discover(
         )
 
     assert sorted(expected_platforms) == sorted(mocked_hm.options.platform)
+
+
+@pytest.mark.parametrize(
+    'serial_option', ['device_serial', 'device_serial_pty'], ids=['serial', 'pty']
+)
+def test_hardwaremap_discover_shields_device_serial(serial_option):
+    options = mock.Mock(
+        generate_hardware_map=None,
+        device_testing=True,
+        hardware_map=None,
+        platform=['p1'],
+        device_serial=None,
+        device_serial_pty=None,
+        fixture=[],
+        mounted_shield=['shield1', 'shield2'],
+    )
+    setattr(options, serial_option, ['s1'] if serial_option == 'device_serial' else 's1')
+    hm = HardwareMap(options=options)
+    hm.discover()
+
+    assert [d.shields for d in hm.duts] == [['shield1', 'shield2']]
+
+
+def test_hardwaremap_discover_shields_hardware_map(tmp_path):
+    hwmap_file = tmp_path / 'map.yml'
+    hwmap_file.write_text(
+        """
+- connected: true
+  id: '1'
+  platform: p1 p2
+  product: J-Link
+  runner: jlink
+  serial: s1
+  shields:
+    - shield1
+"""
+    )
+    options = mock.Mock(
+        generate_hardware_map=None,
+        device_testing=True,
+        hardware_map=str(hwmap_file),
+        platform=['p1'],
+        fixture=[],
+        mounted_shield=['shield2'],
+    )
+    hm = HardwareMap(options=options)
+    hm.discover()
+
+    assert [d.shields for d in hm.duts] == [['shield1', 'shield2'], ['shield1', 'shield2']]
 
 
 def test_hardwaremap_summary(capfd, mocked_hm):
