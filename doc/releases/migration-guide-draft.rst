@@ -1651,6 +1651,20 @@ Tools
 * The deprecated ``--toolchains`` and ``--no-toolchains`` options of ``west sdk install`` have been
   removed. Use ``--gnu-toolchains`` and ``--no-gnu-toolchains`` instead.
 
+* With ``--device-testing``, twister now runs a test scenario built with a ``SHIELD``, set in its
+  ``extra_args`` or passed with ``-x``/``--extra-args``, only on a DUT that lists this shield under
+  ``shields`` in the hardware map. Add the shields mounted on each DUT to the hardware map, or pass
+  them with the new ``--mounted-shield`` option, for example when using ``--device-serial`` without
+  a hardware map. See :ref:`twister_shields`.
+
+* The ``fixture_display`` fixture of the LVGL demos sample is renamed to
+  ``fixture_host_display`` and only applies to its ``native_sim`` scenarios, which need a host
+  display for the SDL window. Pass ``--fixture fixture_host_display`` to run them.
+
+* The ``fixture_display`` and ``fixture_display_g1120b0mipi`` fixtures of the display_check
+  test are renamed to ``fixture_display_capture``. Update the hardware map of DUTs set up for the
+  :ref:`display capture harness <twister_display_capture_harness>`.
+
 
 IPC
 ===
